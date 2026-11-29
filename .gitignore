@@ -1,6 +1,10 @@
 target/
 *.class
 *.log
+logs/
 .idea/
 *.iml
 nbproject/private/
+# Salidas locales de los scripts de mantenimiento y monitoreo
+respaldos/
+registros_monitoreo/
