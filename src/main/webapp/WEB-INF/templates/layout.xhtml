@@ -3,62 +3,180 @@
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets">
+<f:view transient="#{statelessView eq true}">
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title><ui:insert name="title">Hotel Costa del Sol - APF2</ui:insert></title>
+    <title><ui:insert name="title">Hotel Wyndham Costa del Sol Chiclayo</ui:insert></title>
+    <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/image/favicon.svg"/>
 
-    <!-- Bootstrap 5.3 CSS -->
+    <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-    <!-- Estilos Corporativos -->
+    <!-- Estilos Compartidos del Portal Principal -->
+    <link rel="stylesheet" href="#{request.contextPath}/styles/common.css"/>
+    <!-- Estilos Corporativos JSF -->
     <h:outputStylesheet name="css/style.css"/>
+    <h:outputStylesheet name="css/modal.css"/>
+    <ui:insert name="extraHead"/>
 </h:head>
 <h:body>
-    <!-- Navbar Institucional -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm" style="background-color: #0a2540 !important;">
-        <div class="container">
-            <h:link outcome="index.xhtml" styleClass="navbar-brand d-flex align-items-center gap-2">
-                <i class="bi bi-building fs-4 text-warning"></i>
-                <span>Costa del Sol <small class="text-warning fw-light fs-6">Chiclayo</small></span>
+    <!-- Navbar Institucional Unificada con Control por Roles (RBAC) -->
+    <nav class="navbar navbar-expand-xl navbar-dark sticky-top shadow-sm app-navbar">
+        <div class="container-fluid app-navbar-inner">
+            <h:link outcome="index.xhtml" styleClass="navbar-brand d-flex align-items-center app-brand">
+                <i class="bi bi-building app-brand-icon"></i>
+                <span class="app-brand-text">
+                    <span class="app-brand-title">WYNDHAM COSTA DEL SOL</span>
+                    <span class="app-brand-sub">Chiclayo</span>
+                </span>
             </h:link>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCosta">
+
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navCosta"
+                    aria-controls="navCosta" aria-expanded="false" aria-label="Mostrar menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            
+
             <div class="collapse navbar-collapse" id="navCosta">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                <ul class="navbar-nav mx-xl-auto align-items-xl-center mb-2 mb-xl-0">
+                    <!-- Enlaces Públicos del Portal Hotelero -->
                     <li class="nav-item">
-                        <h:link outcome="index.xhtml" styleClass="nav-link">
-                            <i class="bi bi-house-door me-1"></i> Inicio
+                        <h:link outcome="index.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/index.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-house-door"></i><span>Inicio</span>
                         </h:link>
                     </li>
                     <li class="nav-item">
-                        <h:link outcome="habitaciones.xhtml" styleClass="nav-link">
-                            <i class="bi bi-door-open me-1"></i> Habitaciones (JSF Data Table)
+                        <h:link outcome="servicios.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/servicios.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-stars"></i><span>Servicios</span>
                         </h:link>
                     </li>
+                    <li class="nav-item">
+                        <h:link outcome="paquetes.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/paquetes.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-gift"></i><span>Paquetes</span>
+                        </h:link>
+                    </li>
+                    <li class="nav-item">
+                        <h:link outcome="restaurante.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/restaurante.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-cup-hot"></i><span>Restaurante</span>
+                        </h:link>
+                    </li>
+                    <li class="nav-item">
+                        <h:link outcome="acerca.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/acerca.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-info-circle"></i><span>Acerca de</span>
+                        </h:link>
+                    </li>
+                    <li class="nav-item">
+                        <h:link outcome="contacto.xhtml"
+                                styleClass="nav-link nav-link-publico #{view.viewId eq '/contacto.xhtml' ? 'active' : ''}">
+                            <i class="bi bi-envelope"></i><span>Contacto</span>
+                        </h:link>
+                    </li>
+
+                    <!-- Separador visual entre portal publico y modulos operativos -->
+                    <h:panelGroup rendered="#{loginBean.autenticado}">
+                        <li class="app-nav-divider d-none d-xl-block" aria-hidden="true"></li>
+                    </h:panelGroup>
+
+                    <!-- Enlaces para Cliente Autenticado (ROLE_CLIENTE) -->
+                    <h:panelGroup rendered="#{loginBean.esCliente}">
+                        <li class="nav-item">
+                            <h:link outcome="habitaciones.xhtml" title="Catálogo de Habitaciones"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/habitaciones.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-door-open"></i><span>Habitaciones</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{loginBean.esCliente}">
+                        <li class="nav-item">
+                            <h:link outcome="reservas.xhtml" title="Reservar y Mis Reservas"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/reservas.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-calendar2-check"></i><span>Mis Reservas</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+
+                    <!-- Enlaces para Personal Operativo: Recepcion (ROLE_RECEPCION) y Administrador (ROLE_ADMIN) -->
+                    <h:panelGroup rendered="#{loginBean.esPersonalOperativo}">
+                        <li class="nav-item">
+                            <h:link outcome="habitaciones.xhtml"
+                                    title="#{loginBean.esAdmin ? 'Gestión de Habitaciones' : 'Inventario de Habitaciones'}"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/habitaciones.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-door-open"></i><span>Habitaciones</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{loginBean.esPersonalOperativo}">
+                        <li class="nav-item">
+                            <h:link outcome="reservas.xhtml" title="Padrón General de Reservas"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/reservas.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-calendar2-check"></i><span>Reservas</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{loginBean.esPersonalOperativo}">
+                        <li class="nav-item">
+                            <h:link outcome="recepcion.xhtml" title="Recepción y Auditoría"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/recepcion.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-key"></i><span>Recepción</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{loginBean.esAdmin}">
+                        <li class="nav-item">
+                            <h:link outcome="usuarios.xhtml" title="Usuarios y Clientes"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/usuarios.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-people"></i><span>Usuarios</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{loginBean.esAdmin}">
+                        <li class="nav-item">
+                            <h:link outcome="reportes.xhtml" title="Reportes Gerenciales"
+                                    styleClass="nav-link nav-link-operativo #{view.viewId eq '/reportes.xhtml' ? 'active' : ''}">
+                                <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
+                            </h:link>
+                        </li>
+                    </h:panelGroup>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
-                        <i class="bi bi-mortarboard-fill me-1"></i> APF2 - Semana 10
-                    </span>
-
+                <!-- Sección de Sesión de Usuario -->
+                <div class="d-flex align-items-center gap-2 app-nav-user-wrap">
                     <h:panelGroup rendered="#{loginBean.autenticado}">
                         <div class="dropdown">
-                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle me-1"></i> #{loginBean.usuarioLogueado.nombreCompleto}
+                            <button class="btn btn-sm dropdown-toggle d-flex align-items-center btn-cds-user" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle cds-icon-gold"></i>
+                                <span class="user-name-label" title="#{loginBean.usuarioLogueado.nombreCompleto}">#{loginBean.usuarioLogueado.nombreCompleto}</span>
+                                <span class="badge badge-cds-gold">#{loginBean.esAdmin ? 'Admin' : (loginBean.esRecepcion ? 'Recepción' : 'Cliente')}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow">
-                                <li><h:link outcome="habitaciones.xhtml" styleClass="dropdown-item">Gestionar Habitaciones</h:link></li>
+                                <!-- Opciones exclusivas según Rol -->
+                                <h:panelGroup rendered="#{loginBean.esCliente}">
+                                    <li><h:link outcome="habitaciones.xhtml" styleClass="dropdown-item"><i class="bi bi-door-open me-1"></i> Ver Catálogo de Habitaciones</h:link></li>
+                                    <li><h:link outcome="reservas.xhtml" styleClass="dropdown-item"><i class="bi bi-calendar2-heart me-1"></i> Cotizar y Mis Reservas</h:link></li>
+                                </h:panelGroup>
+
+                                <h:panelGroup rendered="#{loginBean.esPersonalOperativo}">
+                                    <li><h:link outcome="index.xhtml" styleClass="dropdown-item"><i class="bi bi-speedometer2 me-1"></i> Dashboard Operativo KPI</h:link></li>
+                                    <li><h:link outcome="habitaciones.xhtml" styleClass="dropdown-item"><i class="bi bi-building-gear me-1"></i> #{loginBean.esAdmin ? 'Gestionar Habitaciones' : 'Inventario de Habitaciones'}</h:link></li>
+                                    <li><h:link outcome="reservas.xhtml" styleClass="dropdown-item"><i class="bi bi-journal-bookmark me-1"></i> Padrón General de Reservas</h:link></li>
+                                    <li><h:link outcome="recepcion.xhtml" styleClass="dropdown-item"><i class="bi bi-key-fill me-1"></i> Check-in / Check-out y Pagos</h:link></li>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{loginBean.esAdmin}">
+                                    <li><h:link outcome="usuarios.xhtml" styleClass="dropdown-item"><i class="bi bi-people-fill me-1"></i> Usuarios y Clientes</h:link></li>
+                                    <li><h:link outcome="reportes.xhtml" styleClass="dropdown-item"><i class="bi bi-bar-chart-line-fill me-1"></i> Reportes Gerenciales</h:link></li>
+                                </h:panelGroup>
+
+                                <li><h:link outcome="perfil.xhtml" styleClass="dropdown-item"><i class="bi bi-person-gear me-1"></i> Mi Perfil</h:link></li>
                                 <li><hr class="dropdown-divider"/></li>
                                 <li>
-                                    <h:form>
-                                        <h:commandLink action="#{loginBean.cerrarSesion}" styleClass="dropdown-item text-danger">
-                                            <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesion
+                                    <h:form styleClass="m-0">
+                                        <h:commandLink action="#{loginBean.cerrarSesion}" styleClass="dropdown-item text-danger fw-semibold">
+                                            <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
                                         </h:commandLink>
                                     </h:form>
                                 </li>
@@ -67,8 +185,8 @@
                     </h:panelGroup>
 
                     <h:panelGroup rendered="#{!loginBean.autenticado}">
-                        <h:link outcome="login.xhtml" styleClass="btn btn-outline-warning btn-sm px-3">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesion
+                        <h:link outcome="login.xhtml" styleClass="btn btn-sm fw-bold px-3 rounded-pill" style="background-color: #c7a44b; color: #1e2a3a;">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
                         </h:link>
                     </h:panelGroup>
                 </div>
@@ -76,34 +194,82 @@
         </div>
     </nav>
 
-    <!-- Contenido Principal Dinamico -->
-    <main class="flex-grow-1 py-4">
-        <div class="container">
-            <ui:insert name="content">
-            </ui:insert>
-        </div>
-    </main>
+    <!-- Sección de Ancho Completo (Hero Video y Vistas Públicas del Hotel) -->
+    <ui:insert name="fullWidthContent"/>
 
-    <!-- Footer Academico UTP -->
-    <footer class="footer-utp py-4 mt-auto">
+    <!-- Contenido de Módulos Operativos en Contenedor -->
+    <div class="flex-grow-1">
+        <div class="container">
+            <ui:insert name="content"/>
+        </div>
+    </div>
+
+    <!-- Footer Institucional Unificado -->
+    <footer class="footer-utp py-4 mt-auto" style="background-color: #1e2a3a; border-top: 1px solid rgba(199, 164, 75, 0.2);">
         <div class="container text-center text-md-start">
-            <div class="row align-items-center">
-                <div class="col-md-6 mb-3 mb-md-0">
-                    <h6 class="text-white mb-1">Universidad TecnolÃ³gica del PerÃº (UTP)</h6>
-                    <p class="mb-0 text-muted">Desarrollo Web Integrado (1000005154) - Ciclo 2026-II</p>
-                    <small class="text-secondary">Docente: Mtro. Ing. CÃ©sar Augusto CÃ¡rdenas Latorre</small>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <span class="d-block text-white fw-semibold mb-1">Equipo de Desarrollo:</span>
-                    <small class="d-block text-muted">Miguel SuÃ¡rez Perdomo (U23246385)</small>
-                    <small class="d-block text-muted">Neo Ventura Lorenzo (U23245533)</small>
-                    <small class="d-block text-muted">Max Rivera MorÃ¡n (U22242437)</small>
-                </div>
-            </div>
+            <h6 class="text-white mb-1">Hotel Wyndham Costa del Sol Chiclayo</h6>
+            <p class="mb-0" style="color: #f9e7c2; font-size: 0.85rem;">Av. José Balta 399, Chiclayo – Lambayeque, Perú | Tel: +51 (74) 227272</p>
         </div>
     </footer>
 
     <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Ventanas modales y mensajes flotantes para acciones ajax (ver templates/modal.xhtml) -->
+    <h:outputScript name="js/modal.js"/>
+    <h:outputScript name="js/validaciones.js"/>
+    <ui:insert name="extraScripts"/>
+
+    <!-- Aviso global "Algo salió mal": se dibuja al final para recoger cualquier falla de base de datos
+         ocurrida mientras se cargaba o procesaba la página (ver ErrorSistema). El contenedor exterior
+         existe siempre para que una acción ajax que falle también pueda dibujarlo. -->
+    <h:panelGroup id="avisoErrorSistema" layout="block">
+    <h:panelGroup rendered="#{requestScope.errorSistema or mostrarErrorSistema}">
+        <div class="modal fade" id="modalErrorSistema" tabindex="-1" role="alertdialog" aria-modal="true"
+             aria-labelledby="modalErrorSistemaTitulo" aria-describedby="modalErrorSistemaDetalle">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header" style="background-color: #1e2a3a;">
+                        <h5 class="modal-title text-white" id="modalErrorSistemaTitulo">
+                            <i class="bi bi-exclamation-triangle-fill me-2" style="color: #c7a44b;"></i>Algo salió mal
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body" id="modalErrorSistemaDetalle">
+                        <p class="mb-2">No pudimos completar la operación por un problema con el sistema.</p>
+                        <p class="mb-0 text-muted small">
+                            La información de esta página puede estar incompleta. Inténtelo nuevamente en unos minutos;
+                            si el problema continúa, comuníquese con Recepción al +51 (74) 227272.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <a class="btn fw-semibold" style="background-color: #c7a44b; color: #1e2a3a;"
+                           href="#{empty urlReintento ? request.requestURI : urlReintento}">Reintentar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                function mostrarAviso() {
+                    var aviso = document.getElementById('modalErrorSistema');
+                    if (window.bootstrap) {
+                        bootstrap.Modal.getOrCreateInstance(aviso).show();
+                    } else {
+                        aviso.classList.add('show');
+                        aviso.style.display = 'block';
+                    }
+                }
+                // Tras una acción ajax la página ya terminó de cargar y el aviso se muestra de inmediato
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', mostrarAviso);
+                } else {
+                    mostrarAviso();
+                }
+            })();
+        </script>
+    </h:panelGroup>
+    </h:panelGroup>
 </h:body>
+</f:view>
 </html>

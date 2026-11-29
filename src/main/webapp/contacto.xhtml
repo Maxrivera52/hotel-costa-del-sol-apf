@@ -1,0 +1,188 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Hotel Wyndham Costa del Sol Chiclayo - Contacto</ui:define>
+
+    <ui:define name="extraHead">
+        <link rel="stylesheet" href="#{request.contextPath}/styles/contacto.css"/>
+    </ui:define>
+
+    <ui:define name="fullWidthContent">
+        <audio id="audioContacto" src="#{request.contextPath}/audio/musicadeinicio.mp3" loop="loop"></audio>
+
+        <main>
+            <!-- Hero Contacto -->
+            <section class="hero-contacto">
+                <h2>Descubre la mejor experiencia hotelera en Chiclayo</h2>
+                <video autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline">
+                    <source src="#{request.contextPath}/video/Hotel_Contacto.mp4" type="video/mp4"/>
+                </video>
+                <p>Contáctanos para resolver tus consultas o solicita una cotización personalizada. Nuestro equipo está a tu disposición las 24 horas del día.</p>
+            </section>
+
+            <!-- Formulario de Contacto / Pre-reserva Persistente en PostgreSQL -->
+            <section class="formulario">
+                <h2>Envíanos tu Consulta o Solicitud</h2>
+                <h:messages globalOnly="true" showDetail="true" styleClass="alert alert-info list-unstyled py-2 px-3 mb-3"/>
+                <h:form id="formContacto">
+                    <fieldset>
+                        <legend>Datos personales</legend>
+                        <label for="nombre">Nombre completo:</label>
+                        <h:inputText id="nombre" value="#{contactoBean.nuevaConsulta.nombreCompleto}"
+                                     maxlength="150" pt:type="text" pt:minlength="2" pt:autocomplete="name"
+                                     pt:pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü'.\s-]{2,150}" pt:data-validar="nombre"
+                                     required="true" requiredMessage="Ingrese su nombre completo."/>
+                        <h:message for="nombre" styleClass="text-danger small d-block mt-1"/>
+
+                        <label for="email">Correo electrónico:</label>
+                        <h:inputText id="email" value="#{contactoBean.nuevaConsulta.email}"
+                                     maxlength="120" pt:type="email" pt:inputmode="email" pt:autocomplete="email"
+                                     pt:pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+                                     pt:placeholder="ejemplo@correo.com" pt:data-validar="email"
+                                     required="true" requiredMessage="Ingrese su correo electrónico."/>
+                        <h:message for="email" styleClass="text-danger small d-block mt-1"/>
+
+                        <label for="telefono">Celular / Teléfono:</label>
+                        <h:inputText id="telefono" value="#{contactoBean.nuevaConsulta.telefono}"
+                                     maxlength="30" pt:type="tel" pt:inputmode="tel" pt:autocomplete="tel"
+                                     pt:pattern="[+]?[0-9()\s-]{7,20}" pt:placeholder="987654321"
+                                     pt:data-validar="telefono"
+                                     required="true" requiredMessage="Ingrese su teléfono de contacto."/>
+                        <h:message for="telefono" styleClass="text-danger small d-block mt-1"/>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Detalles de tu consulta o cotización</legend>
+                        <label for="habitacion">Tipo de habitación deseada (opcional):</label>
+                        <h:selectOneMenu id="habitacion" value="#{contactoBean.nuevaConsulta.idTipoHabitacion}">
+                            <f:selectItem itemValue="0" itemLabel="Selecciona una habitación (opcional)"/>
+                            <f:selectItems value="#{contactoBean.listaTipos}" var="hab"
+                                           itemValue="#{hab.idTipo}"
+                                           itemLabel="#{hab.nombre} - S/. #{hab.precioBaseNoche} / noche"/>
+                        </h:selectOneMenu>
+
+                        <label for="paquete">Paquete especial de interés (opcional):</label>
+                        <h:selectOneMenu id="paquete" value="#{contactoBean.nuevaConsulta.idPaquete}">
+                            <f:selectItem itemValue="0" itemLabel="Ninguno / Solo alojamiento"/>
+                            <f:selectItems value="#{contactoBean.listaPaquetes}" var="paq"
+                                           itemValue="#{paq.idPaquete}"
+                                           itemLabel="#{paq.titulo} (#{paq.precioTexto})"/>
+                        </h:selectOneMenu>
+
+                        <label for="checkin">Fecha tentativa de check-in (opcional):</label>
+                        <h:inputText id="checkin" value="#{contactoBean.fechaCheckinStr}"
+                                     pt:type="date" pt:data-fecha-inicio="contactoFechas"/>
+                        <h:message for="checkin" styleClass="text-danger small d-block mt-1"/>
+
+                        <label for="checkout">Fecha tentativa de check-out (opcional):</label>
+                        <h:inputText id="checkout" value="#{contactoBean.fechaCheckoutStr}"
+                                     pt:type="date" pt:data-fecha-fin="contactoFechas" pt:data-fecha-estricta="true"/>
+                        <h:message for="checkout" styleClass="text-danger small d-block mt-1"/>
+
+                        <label for="huespedes">Número estimado de huéspedes:</label>
+                        <h:inputText id="huespedes" value="#{contactoBean.nuevaConsulta.numeroHuespedes}"
+                                     pt:type="number" pt:min="1" pt:max="200" pt:step="1" pt:inputmode="numeric"
+                                     pt:data-validar="entero"
+                                     converterMessage="El número de huéspedes debe ser un entero positivo."/>
+                        <h:message for="huespedes" styleClass="text-danger small d-block mt-1"/>
+
+                        <label for="mensaje">Comentarios o requerimientos especiales:</label>
+                        <h:inputTextarea id="mensaje" value="#{contactoBean.nuevaConsulta.mensaje}" rows="4"
+                                         pt:maxlength="1000"/>
+                    </fieldset>
+
+                    <div class="botones">
+                        <h:commandButton value="Enviar Consulta" action="#{contactoBean.enviarConsulta}" styleClass="btn-reservar"/>
+                        <h:commandButton value="Limpiar formulario" action="#{contactoBean.limpiar}" immediate="true"
+                                         pt:formnovalidate="formnovalidate" styleClass="btn-limpiar"/>
+                    </div>
+                </h:form>
+            </section>
+
+            <!-- Bandeja de Consultas Recibidas (Solo Personal Operativo: Admin / Recepcion) -->
+            <h:panelGroup rendered="#{loginBean.esPersonalOperativo}">
+                <section class="info-contacto">
+                    <h2>Bandeja de Consultas Recibidas</h2>
+                    <h:panelGroup id="panelBandejaContacto" layout="block" styleClass="card cds-card shadow-sm">
+                        <h:form id="formBandejaContacto">
+                            <h:panelGroup rendered="#{contactoBean.paginadorConsultas.vacio}">
+                                <div class="p-4 text-center text-muted">No hay consultas registradas.</div>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{not contactoBean.paginadorConsultas.vacio}">
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{contactoBean.paginadorConsultas.pagina}" var="con" styleClass="table table-sm table-hover table-cds align-middle mb-0">
+                                        <h:column><f:facet name="header">#</f:facet>#{con.idConsulta}</h:column>
+                                        <h:column>
+                                            <f:facet name="header">Interesado</f:facet>
+                                            <strong>#{con.nombreCompleto}</strong>
+                                            <small class="d-block text-muted">#{con.email} | #{con.telefono}</small>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Interés</f:facet>
+                                            <div>#{not empty con.nombreTipoHabitacion ? con.nombreTipoHabitacion : 'Sin habitación específica'}</div>
+                                            <small class="text-muted">#{not empty con.tituloPaquete ? con.tituloPaquete : ''}</small>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Mensaje</f:facet>
+                                            <span>#{con.mensaje}</span>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Estado</f:facet>
+                                            <span class="badge #{con.estado eq 'ATENDIDA' ? 'bg-success' : 'badge-cds-gold'}">#{con.estado}</span>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Acción</f:facet>
+                                            <h:commandButton value="Marcar Atendida"
+                                                             action="#{contactoBean.marcarAtendida(con)}"
+                                                             rendered="#{con.estado ne 'ATENDIDA'}"
+                                                             styleClass="btn btn-sm btn-outline-success"/>
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                                <ui:include src="/WEB-INF/templates/paginador.xhtml">
+                                    <ui:param name="paginador" value="#{contactoBean.paginadorConsultas}"/>
+                                    <ui:param name="renderId" value=":panelBandejaContacto"/>
+                                </ui:include>
+                            </h:panelGroup>
+                        </h:form>
+                    </h:panelGroup>
+                </section>
+            </h:panelGroup>
+
+            <!-- Información de Contacto -->
+            <section class="info-contacto">
+                <h2>Información de Contacto y Atención</h2>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>Dirección</th>
+                            <td>Av. José Balta 399, Chiclayo – Lambayeque, Perú (frente a la Plaza de Armas)</td>
+                        </tr>
+                        <tr>
+                            <th>Central Telefónica</th>
+                            <td>+51 (74) 227272 &#160;|&#160; +51 (74) 227273</td>
+                        </tr>
+                        <tr>
+                            <th>Atención al Cliente</th>
+                            <td><a href="mailto:recepcionchiclayo@costadelsolperu.com" style="color: inherit;">recepcionchiclayo@costadelsolperu.com</a></td>
+                        </tr>
+                        <tr>
+                            <th>Reservas 24/7</th>
+                            <td>+51 957 474 382 &#160;|&#160; +51 979 349 803</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 2rem; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3331.601683307082!2d-79.83885760205305!3d-6.774184403253499!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x904ce93388987135%3A0x864c53b9ff79a625!2sWyndham%20Costa%20del%20Sol%20Chiclayo!5e0!3m2!1ses!2spe!4v1776908829883!5m2!1ses!2spe"
+                            width="100%" height="320" style="border:0;" allowfullscreen="allowfullscreen" loading="lazy"></iframe>
+                </div>
+            </section>
+        </main>
+    </ui:define>
+
+</ui:composition>

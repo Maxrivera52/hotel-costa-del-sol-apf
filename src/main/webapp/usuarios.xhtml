@@ -1,0 +1,349 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Hotel Costa del Sol - Gestión de Usuarios y Clientes</ui:define>
+
+    <ui:define name="content">
+        <div class="py-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <span class="badge badge-cds-navy px-3 py-1 mb-1">Exclusivo Administrador</span>
+                    <h2 class="cds-page-title mb-1">
+                        <i class="bi bi-people-fill cds-icon-gold me-2"></i> Gestión de Usuarios, Roles y Clientes
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Administración de personal, corrección auditada de datos de huéspedes y consulta de historial sin eliminación de registros.
+                    </p>
+                </div>
+                <button class="btn btn-cds-navy fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+                    <i class="bi bi-person-plus-fill cds-icon-gold me-1"></i> Nuevo Usuario / Personal
+                </button>
+            </div>
+
+            <ui:include src="/WEB-INF/templates/mensajes.xhtml"/>
+
+            <!-- Nuevo usuario -->
+            <ui:decorate template="/WEB-INF/templates/modal.xhtml">
+                <ui:param name="modalId" value="modalNuevoUsuario"/>
+                <ui:param name="modalTitulo" value="Registrar nuevo usuario"/>
+                <ui:param name="modalIcono" value="bi-person-plus-fill"/>
+                <ui:define name="contenido">
+                    <h:form id="formNuevoUsuario">
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <h:outputLabel for="nombre" value="Nombre completo" styleClass="form-label"/>
+                                    <h:inputText id="nombre" value="#{usuarioBean.nuevoNombre}" styleClass="form-control"
+                                                 maxlength="150" pt:type="text" pt:minlength="2" pt:autocomplete="name"
+                                                 pt:pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü'.\s-]{2,150}" pt:data-validar="nombre"
+                                                 required="true" requiredMessage="El nombre completo es obligatorio."/>
+                                </div>
+                                <div class="col-md-2">
+                                    <h:outputLabel for="docTipo" value="Tipo doc." styleClass="form-label"/>
+                                    <h:selectOneMenu id="docTipo" value="#{usuarioBean.nuevoDocTipo}" styleClass="form-select"
+                                                     pt:data-doc-tipo="nuevoUsuarioDoc">
+                                        <f:selectItem itemValue="DNI" itemLabel="DNI"/>
+                                        <f:selectItem itemValue="CE" itemLabel="CE"/>
+                                        <f:selectItem itemValue="PASAPORTE" itemLabel="Pasaporte"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-4">
+                                    <h:outputLabel for="docNum" value="N° documento" styleClass="form-label"/>
+                                    <h:inputText id="docNum" value="#{usuarioBean.nuevoDocNum}" styleClass="form-control"
+                                                 maxlength="25" pt:type="text" pt:inputmode="numeric" pt:pattern="[0-9]{8}"
+                                                 pt:data-validar="documento" pt:data-doc-grupo="nuevoUsuarioDoc"
+                                                 required="true" requiredMessage="El número de documento es obligatorio."/>
+                                </div>
+                                <div class="col-md-6">
+                                    <h:outputLabel for="email" value="Correo electrónico" styleClass="form-label"/>
+                                    <h:inputText id="email" value="#{usuarioBean.nuevoEmail}" styleClass="form-control"
+                                                 maxlength="100" pt:type="email" pt:inputmode="email"
+                                                 pt:pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+                                                 pt:placeholder="ejemplo@correo.com" pt:data-validar="email"
+                                                 required="true" requiredMessage="El correo electrónico es obligatorio."/>
+                                </div>
+                                <div class="col-md-3">
+                                    <h:outputLabel for="telefono" value="Teléfono" styleClass="form-label"/>
+                                    <h:inputText id="telefono" value="#{usuarioBean.nuevoTelefono}" styleClass="form-control"
+                                                 maxlength="25" pt:type="tel" pt:inputmode="tel"
+                                                 pt:pattern="[+]?[0-9()\s-]{7,20}" pt:placeholder="987654321"
+                                                 pt:data-validar="telefono"
+                                                 required="true" requiredMessage="El teléfono es obligatorio."/>
+                                </div>
+                                <div class="col-md-3">
+                                    <h:outputLabel for="rol" value="Rol del sistema" styleClass="form-label"/>
+                                    <h:selectOneMenu id="rol" value="#{usuarioBean.nuevoRolCodigo}" styleClass="form-select">
+                                        <f:selectItem itemValue="ROLE_RECEPCION" itemLabel="Recepcionista"/>
+                                        <f:selectItem itemValue="ROLE_ADMIN" itemLabel="Administrador General"/>
+                                        <f:selectItem itemValue="ROLE_CLIENTE" itemLabel="Cliente Huésped"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-6">
+                                    <h:outputLabel for="username" value="Usuario" styleClass="form-label"/>
+                                    <h:inputText id="username" value="#{usuarioBean.nuevoUsername}" styleClass="form-control"
+                                                 maxlength="50" pt:type="text" pt:minlength="3" pt:autocomplete="off"
+                                                 pt:pattern="[A-Za-z0-9._-]{3,50}" pt:data-validar="username"
+                                                 required="true" requiredMessage="El nombre de usuario es obligatorio."/>
+                                </div>
+                                <div class="col-md-6">
+                                    <h:outputLabel for="password" value="Contraseña inicial" styleClass="form-label"/>
+                                    <!-- new-password evita que el navegador rellene aquí la contraseña del administrador -->
+                                    <h:inputSecret id="password" value="#{usuarioBean.nuevoPassword}" styleClass="form-control"
+                                                   maxlength="100" pt:minlength="6" pt:autocomplete="new-password"
+                                                   pt:data-validar="password"
+                                                   required="true" requiredMessage="La contraseña inicial es obligatoria."/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <h:commandButton value="Guardar usuario" action="#{usuarioBean.crearUsuario}"
+                                             styleClass="btn btn-cds-gold px-4" pt:data-modal-cerrar="modalNuevoUsuario"
+                                             pt:data-validar-form="true">
+                                <f:ajax execute="@form" render="@form :panelTablaUsuarios :mensajes"/>
+                            </h:commandButton>
+                        </div>
+                    </h:form>
+                </ui:define>
+            </ui:decorate>
+
+            <!-- Corrección auditada de datos y rol (CU09): se abre desde el botón "Editar" de cada fila -->
+            <ui:decorate template="/WEB-INF/templates/modal.xhtml">
+                <ui:param name="modalId" value="modalEditarUsuario"/>
+                <ui:define name="titulo">
+                    <h:outputText id="tituloEditarUsuario" value="Corregir datos de #{usuarioBean.usuarioEnEdicion.username}"/>
+                </ui:define>
+                <ui:define name="contenido">
+                    <h:form id="formEditarUsuario">
+                        <div class="modal-body">
+                            <h:panelGroup layout="block" styleClass="row g-3" rendered="#{usuarioBean.usuarioEnEdicion ne null}">
+                                <div class="col-md-6">
+                                    <h:outputLabel for="nombre" value="Nombre completo" styleClass="form-label"/>
+                                    <h:inputText id="nombre" value="#{usuarioBean.usuarioEnEdicion.nombreCompleto}" styleClass="form-control"
+                                                 maxlength="150" pt:type="text" pt:minlength="2"
+                                                 pt:pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü'.\s-]{2,150}" pt:data-validar="nombre"
+                                                 required="true" requiredMessage="El nombre completo es obligatorio."/>
+                                </div>
+                                <div class="col-md-2">
+                                    <h:outputLabel for="docTipo" value="Tipo doc." styleClass="form-label"/>
+                                    <h:selectOneMenu id="docTipo" value="#{usuarioBean.usuarioEnEdicion.documentoTipo}" styleClass="form-select"
+                                                     pt:data-doc-tipo="editUsuarioDoc">
+                                        <f:selectItem itemValue="DNI" itemLabel="DNI"/>
+                                        <f:selectItem itemValue="CE" itemLabel="CE"/>
+                                        <f:selectItem itemValue="PASAPORTE" itemLabel="Pasaporte"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-4">
+                                    <h:outputLabel for="docNum" value="N° documento" styleClass="form-label"/>
+                                    <h:inputText id="docNum" value="#{usuarioBean.usuarioEnEdicion.documentoNumero}" styleClass="form-control"
+                                                 maxlength="25" pt:type="text" pt:inputmode="numeric" pt:pattern="[0-9]{8}"
+                                                 pt:data-validar="documento" pt:data-doc-grupo="editUsuarioDoc"
+                                                 required="true" requiredMessage="El número de documento es obligatorio."/>
+                                </div>
+                                <div class="col-md-6">
+                                    <h:outputLabel for="email" value="Correo electrónico" styleClass="form-label"/>
+                                    <h:inputText id="email" value="#{usuarioBean.usuarioEnEdicion.email}" styleClass="form-control"
+                                                 maxlength="100" pt:type="email" pt:inputmode="email"
+                                                 pt:pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+                                                 pt:data-validar="email"
+                                                 required="true" requiredMessage="El correo electrónico es obligatorio."/>
+                                </div>
+                                <div class="col-md-3">
+                                    <h:outputLabel for="telefono" value="Teléfono" styleClass="form-label"/>
+                                    <h:inputText id="telefono" value="#{usuarioBean.usuarioEnEdicion.telefono}" styleClass="form-control"
+                                                 maxlength="25" pt:type="tel" pt:inputmode="tel"
+                                                 pt:pattern="[+]?[0-9()\s-]{7,20}" pt:data-validar="telefono"
+                                                 required="true" requiredMessage="El teléfono es obligatorio."/>
+                                </div>
+                                <div class="col-md-3">
+                                    <h:outputLabel for="rol" value="Rol del sistema" styleClass="form-label"/>
+                                    <h:selectOneMenu id="rol" value="#{usuarioBean.rolEdicionCodigo}" styleClass="form-select">
+                                        <f:selectItem itemValue="ROLE_CLIENTE" itemLabel="Cliente Huésped"/>
+                                        <f:selectItem itemValue="ROLE_RECEPCION" itemLabel="Recepcionista"/>
+                                        <f:selectItem itemValue="ROLE_ADMIN" itemLabel="Administrador General"/>
+                                    </h:selectOneMenu>
+                                    <small class="text-muted">Rol actual: #{usuarioBean.usuarioEnEdicion.rolNombre}</small>
+                                </div>
+                                <div class="col-12">
+                                    <h:outputLabel for="motivo" value="Motivo del cambio" styleClass="form-label"/>
+                                    <h:inputText id="motivo" value="#{usuarioBean.motivoEdicion}" styleClass="form-control"
+                                                 maxlength="255"
+                                                 required="true" requiredMessage="Indique el motivo del cambio: queda registrado en la auditoría."/>
+                                    <small class="text-muted">Obligatorio. Queda registrado en la auditoría junto con el cambio.</small>
+                                </div>
+                            </h:panelGroup>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <!-- El formulario no se redibuja al guardar: si hay un error conserva lo escrito
+                                 y si todo sale bien el modal se cierra sin vaciarse a la vista -->
+                            <h:commandButton value="Guardar corrección" action="#{usuarioBean.guardarEdicion}"
+                                             styleClass="btn btn-cds-gold px-4" pt:data-modal-cerrar="modalEditarUsuario"
+                                             pt:data-validar-form="true">
+                                <f:ajax execute="@form" render=":panelTablaUsuarios :mensajes"/>
+                            </h:commandButton>
+                        </div>
+                    </h:form>
+                </ui:define>
+            </ui:decorate>
+
+            <!-- Historial de reservas del cliente: se abre desde el botón "Historial" de cada fila -->
+            <ui:decorate template="/WEB-INF/templates/modal.xhtml">
+                <ui:param name="modalId" value="modalHistorial"/>
+                <ui:param name="modalIcono" value="bi-clock-history"/>
+                <ui:define name="titulo">
+                    <h:outputText id="tituloHistorial" value="Historial de reservas de #{usuarioBean.usuarioHistorial.nombreCompleto}"/>
+                </ui:define>
+                <ui:define name="contenido">
+                    <h:panelGroup id="panelHistorial" layout="block" styleClass="modal-body">
+                        <h:panelGroup rendered="#{usuarioBean.usuarioHistorial ne null}">
+                            <p class="text-muted small mb-3">
+                                #{usuarioBean.usuarioHistorial.documentoTipo}: #{usuarioBean.usuarioHistorial.documentoNumero}
+                                · Usuario: #{usuarioBean.usuarioHistorial.username}
+                            </p>
+                            <h:panelGroup rendered="#{empty usuarioBean.historialReservas}">
+                                <p class="text-muted mb-0">Este usuario no registra reservas asociadas.</p>
+                            </h:panelGroup>
+                            <h:form id="formHistorialTabla" rendered="#{not empty usuarioBean.historialReservas}">
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{usuarioBean.paginadorHistorial.pagina}" var="hr" styleClass="table table-sm table-striped table-cds align-middle mb-0">
+                                        <h:column><f:facet name="header">Código</f:facet><strong class="cds-text-navy">#{hr.codigoReserva}</strong></h:column>
+                                        <h:column><f:facet name="header">Categoría</f:facet>#{hr.nombreTipoHabitacion} (Hab: #{hr.numeroHabitacion})</h:column>
+                                        <h:column><f:facet name="header">Fechas</f:facet>#{hr.fechaCheckinFormateada} al #{hr.fechaCheckoutFormateada}</h:column>
+                                        <h:column><f:facet name="header">Total</f:facet>S/ #{hr.montoTotal}</h:column>
+                                        <h:column><f:facet name="header">Estado</f:facet><span class="badge badge-cds-subtle">#{hr.estado}</span></h:column>
+                                    </h:dataTable>
+                                </div>
+                                <ui:include src="/WEB-INF/templates/paginador.xhtml">
+                                    <ui:param name="paginador" value="#{usuarioBean.paginadorHistorial}"/>
+                                    <ui:param name="renderId" value=":panelHistorial"/>
+                                    <ui:param name="compacto" value="#{true}"/>
+                                </ui:include>
+                            </h:form>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </ui:define>
+            </ui:decorate>
+
+            <!-- Filtros -->
+            <div class="card cds-card shadow-sm mb-4 bg-white">
+                <div class="card-body p-3">
+                    <h:form id="formFiltroUsuarios" styleClass="row g-2 align-items-center">
+                        <div class="col-md-4">
+                            <h:inputText value="#{usuarioBean.filtroTexto}" styleClass="form-control form-control-sm"
+                                         maxlength="100" pt:type="search"
+                                         pt:placeholder="Buscar por nombre, usuario, correo o documento"/>
+                        </div>
+                        <div class="col-md-3">
+                            <h:selectOneMenu value="#{usuarioBean.filtroIdRol}" styleClass="form-select form-select-sm">
+                                <f:selectItem itemValue="0" itemLabel="-- Todos los Roles --"/>
+                                <f:selectItem itemValue="1" itemLabel="Administrador"/>
+                                <f:selectItem itemValue="2" itemLabel="Recepción"/>
+                                <f:selectItem itemValue="3" itemLabel="Cliente"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="col-md-2">
+                            <h:selectOneMenu value="#{usuarioBean.filtroEstado}" styleClass="form-select form-select-sm">
+                                <f:selectItem itemValue="" itemLabel="-- Todos --"/>
+                                <f:selectItem itemValue="ACTIVO" itemLabel="ACTIVO"/>
+                                <f:selectItem itemValue="INACTIVO" itemLabel="INACTIVO"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="col-auto">
+                            <h:commandButton value="Buscar" action="#{usuarioBean.filtrar}" styleClass="btn btn-cds-navy btn-sm px-3"/>
+                        </div>
+                        <div class="col-auto">
+                            <h:commandButton value="Limpiar" action="#{usuarioBean.limpiarFiltros}" styleClass="btn btn-outline-secondary btn-sm px-3"/>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- Tabla de Usuarios y Clientes: las acciones de fila la redibujan por ajax, sin recargar la página -->
+            <h:panelGroup id="panelTablaUsuarios" layout="block" styleClass="card cds-card shadow-sm">
+                <div class="card-header cds-card-header-light py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 cds-text-navy">
+                        <i class="bi bi-people cds-icon-gold me-2"></i> Padrón de Usuarios y Clientes
+                    </h5>
+                    <span class="badge badge-cds-navy">
+                        Total registros: #{usuarioBean.listaUsuarios.size()}
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <h:form id="formTablaUsuarios">
+                        <h:panelGroup rendered="#{usuarioBean.paginadorUsuarios.vacio}">
+                            <div class="p-4 text-center text-muted">
+                                <i class="bi bi-person-x fs-3 d-block mb-2 cds-icon-gold"></i>
+                                No se encontraron usuarios para los filtros aplicados.
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{not usuarioBean.paginadorUsuarios.vacio}">
+                            <div class="table-responsive">
+                                <h:dataTable value="#{usuarioBean.paginadorUsuarios.pagina}" var="u" styleClass="table table-hover table-striped table-cds align-middle mb-0">
+                                    <h:column>
+                                        <f:facet name="header">Usuario</f:facet>
+                                        <strong class="cds-text-navy">#{u.username}</strong>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Nombre Completo</f:facet>
+                                        #{u.nombreCompleto}
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Documento</f:facet>
+                                        <span class="badge badge-cds-subtle">#{u.documentoTipo}: #{u.documentoNumero}</span>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Contacto</f:facet>
+                                        <div>#{u.email}</div>
+                                        <small class="text-muted">#{u.telefono}</small>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Rol</f:facet>
+                                        <span class="badge #{u.rolCodigo eq 'ROLE_ADMIN' ? 'badge-cds-navy' : (u.rolCodigo eq 'ROLE_RECEPCION' ? 'badge-cds-gold' : 'badge-cds-subtle')}">
+                                            #{u.rolNombre}
+                                        </span>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Estado</f:facet>
+                                        <span class="badge #{u.estado eq 'ACTIVO' ? 'bg-success' : 'bg-secondary'}">#{u.estado}</span>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Acciones</f:facet>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <h:commandButton value="Editar" action="#{usuarioBean.seleccionarParaEditar(u)}"
+                                                             styleClass="btn btn-cds-outline-gold btn-sm"
+                                                             pt:data-modal-abrir="modalEditarUsuario">
+                                                <f:ajax execute="@this" render=":formEditarUsuario :tituloEditarUsuario :mensajes" resetValues="true"/>
+                                            </h:commandButton>
+                                            <h:commandButton value="#{u.estado eq 'ACTIVO' ? 'Desactivar' : 'Activar'}"
+                                                             action="#{usuarioBean.cambiarEstado(u)}"
+                                                             styleClass="btn #{u.estado eq 'ACTIVO' ? 'btn-outline-danger' : 'btn-outline-success'} btn-sm">
+                                                <f:ajax execute="@this" render=":panelTablaUsuarios :mensajes"/>
+                                            </h:commandButton>
+                                            <h:commandButton value="Historial" action="#{usuarioBean.verHistorial(u)}"
+                                                             styleClass="btn btn-cds-outline-navy btn-sm"
+                                                             pt:data-modal-abrir="modalHistorial">
+                                                <f:ajax execute="@this" render=":panelHistorial :tituloHistorial :mensajes"/>
+                                            </h:commandButton>
+                                        </div>
+                                    </h:column>
+                                </h:dataTable>
+                            </div>
+                            <ui:include src="/WEB-INF/templates/paginador.xhtml">
+                                <ui:param name="paginador" value="#{usuarioBean.paginadorUsuarios}"/>
+                                <ui:param name="renderId" value=":panelTablaUsuarios"/>
+                            </ui:include>
+                        </h:panelGroup>
+                    </h:form>
+                </div>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>
