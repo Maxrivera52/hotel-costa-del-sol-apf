@@ -30,7 +30,7 @@
 # ==============================================================================
 set -uo pipefail
 
-BASE_URL="${BASE_URL:-https://hotel-costa-del-sol-pi-production.up.railway.app}"
+BASE_URL="${BASE_URL:-https://hotel-costa-del-sol-apf-production.up.railway.app}"
 RUTAS="${RUTAS:-/index.xhtml /login.xhtml /paquetes.xhtml /restaurante.xhtml}"
 RONDAS="${RONDAS:-1}"
 INTERVALO_S="${INTERVALO_S:-10}"
