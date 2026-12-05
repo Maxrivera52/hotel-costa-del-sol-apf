@@ -75,9 +75,6 @@ db.password=1234
 db.pool.maximumPoolSize=10
 ```
 
-![Captura 01: Entorno Apache NetBeans IDE 21 y Descriptor web.xml](docs/capturas/captura_01_arquitectura.png)  
-*Figura 2.1: Entorno de desarrollo Apache NetBeans IDE 21 mostrando el árbol jerárquico de paquetes (`bean`, `config`, `dao`, `model.dto`, `service`), el descriptor de despliegue `web.xml` con el mapeo del `FacesServlet` y la compilación exitosa (BUILD SUCCESS).*
-
 ---
 
 ## CAPÍTULO 3: DISEÑO DE INTERFACES CON FRAMEWORKS FRONTEND (BOOTSTRAP)
@@ -89,9 +86,6 @@ Para cumplir con los criterios de usabilidad corporativa, se incorporó la libre
 - **Barra de Navegación Adaptativa (Navbar):** Cabecera sticky con isotipo del hotel, enlaces de acceso rápido, indicador de la evaluación académica (APF2 - Semana 10) y menú de usuario.
 - **Tarjetas Resumen (KPI Cards):** Indicadores visuales en el Dashboard que totalizan en tiempo real las habitaciones del hotel, clasificadas por estado: *Total*, *Disponibles*, *Ocupadas* y *Mantenimiento*.
 - **Alertas y Formularios Estilizados:** Componentes `<h:messages>` formateados mediante clases Bootstrap `.alert` y campos de entrada con validación visual.
-
-![Captura 02: Dashboard Principal index.xhtml con Facelets y Bootstrap 5](docs/capturas/captura_02_dashboard.png)  
-*Figura 3.1: Vista del Dashboard principal (`index.xhtml`) en el navegador web con diseño responsivo Bootstrap 5, tarjetas de indicadores de inventario (KPIs) en tiempo real vinculadas a `#{habitacionBean}` y barra de navegación institucional Facelets.*
 
 ---
 
@@ -111,9 +105,6 @@ Se evidencia el enlace de datos bidireccional (*two-way binding*) entre la vista
 - `value="#{habitacionBean.nuevaHabitacion.precioPorNoche}"`
 - `action="#{habitacionBean.guardarHabitacion}"`
 
-![Captura 03: Formulario JSF de Autenticación login.xhtml](docs/capturas/captura_03_formulario_jsf.png)  
-*Figura 4.1: Formulario de autenticación (`login.xhtml`) evidenciando los componentes JavaServer Faces (`<h:form>`, `<h:inputText>`, `<h:inputSecret>`, `<h:commandButton>`), enlaces Expression Language hacia `LoginBean` (`@SessionScoped`) y credenciales de prueba preconfiguradas.*
-
 ---
 
 ## CAPÍTULO 5: GESTIÓN DE NAVEGACIÓN Y TABLAS DE DATOS DINÁMICAS (DATA TABLES CON JDBC/DAO)
@@ -128,9 +119,6 @@ En la vista [`habitaciones.xhtml`](src/main/webapp/habitaciones.xhtml), el compo
 - Encabezados tabulares estructurados con `<f:facet name="header">`.
 - Distinción visual mediante badges Bootstrap: Verde para `DISPONIBLE`, Rojo para `OCUPADA` y Amarillo para `MANTENIMIENTO`.
 - Botones de acción rápida con `<h:commandButton>` que actualizan el estado de la habitación de forma instantánea en la base de datos.
-
-![Captura 04: Componente h:dataTable con conexión a PostgreSQL](docs/capturas/captura_04_datatable_postgresql.png)  
-*Figura 5.1: Catálogo dinámico de habitaciones (`habitaciones.xhtml`) renderizado mediante el componente `<h:dataTable>`, con filtros por estado/tipo, precios por noche, badges contextuales y conexión relacional activa a PostgreSQL vía HikariCP.*
 
 ---
 
@@ -153,7 +141,7 @@ Para la sustentación final de la Semana 18, la arquitectura consolidada en este
 ## CAPÍTULO 7: ANEXOS Y REPOSITORIO GITHUB
 
 ### 7.1 Enlace Oficial al Repositorio de GitHub
-- **URL del Repositorio:** `https://github.com/[ORGANIZACION_O_USUARIO]/hotel-costa-del-sol-apf2`
+- **URL del Repositorio:** `https://github.com/Maxrivera52/hotel-costa-del-sol-apf`
 - **Rama Oficial:** `main`
 
 ### 7.2 Historial Colaborativo de Commits (3 Integrantes / 3 Meses)
@@ -162,5 +150,14 @@ El repositorio refleja el trabajo continuo y distribuido de los 3 integrantes du
 - **Miguel Ángel Suárez Perdomo:** Modelado DTO, servicios backend, desarrollo de Managed Beans (`LoginBean`, `HabitacionBean`) y lógica de validación.
 - **Neo Injante Ventura Lorenzo:** Integración de Bootstrap 5, diseño responsivo, plantillas Facelets (`layout.xhtml`) y componente dinámico `<h:dataTable>`.
 
-![Captura 05: Historial y Contribuidores GitHub](docs/capturas/captura_05_commits_github.png)  
-*Figura 7.1: Historial colaborativo en GitHub (`utp-dwi-2026/hotel-costa-del-sol-apf2`) reflejando 30 commits distribuidos a lo largo de 10 semanas académicas entre los tres integrantes del equipo: Max Rivera (12 commits - 40%), Miguel Suárez (9 commits - 30%) y Neo Ventura (9 commits - 30%).*
+### 7.3 Participación en Commits
+Cifras del historial de la rama `main`, comprobables con `git shortlog -sn`:
+
+| Integrante | Commits al cierre del APF2 (18/08 - 12/10/2026) | % APF2 | Commits totales en `main` | % Total |
+| :--- | :---: | :---: | :---: | :---: |
+| **Max Joel Rivera Morán** | 13 | 41.9% | 27 | 60.0% |
+| **Miguel Ángel Suárez Perdomo** | 9 | 29.0% | 9 | 20.0% |
+| **Neo Injante Ventura Lorenzo** | 9 | 29.0% | 9 | 20.0% |
+| **Total** | **31** | **100%** | **45** | **100%** |
+
+Los 14 commits posteriores al APF2 corresponden a la etapa final del proyecto y fueron registrados por Max Joel Rivera Morán.
