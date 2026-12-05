@@ -8,3 +8,5 @@ nbproject/private/
 # Salidas locales de los scripts de mantenimiento y monitoreo
 respaldos/
 registros_monitoreo/
+# Material de referencia del curso (lineamientos, plantillas y manuales): solo local
+docs/referencias/
