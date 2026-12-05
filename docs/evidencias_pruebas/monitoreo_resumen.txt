@@ -1,0 +1,7 @@
+control                     n   disponib.      p50      p95      max  lentas
+/index.xhtml               30    100.00 %      868     1374     3016      10
+/login.xhtml               30    100.00 %      788      944     1175       1
+/paquetes.xhtml            30    100.00 %      892     1545     2523       9
+/restaurante.xhtml         30    100.00 %      842     1222     1309       6
+arranque                    1    100.00 %     1266     1266     1266       0
+Periodo: 2026-12-05T17:02:45Z a 2026-12-05T17:09:41Z (UTC). Mediciones: 121. Disponibilidad global: 100.00 %.

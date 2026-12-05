@@ -1,0 +1,54 @@
+{
+ "inicio": "2026-12-05T17:09:44Z",
+ "fin": "2026-12-05T17:10:23Z",
+ "filas": [
+  {
+   "ruta": "/index.xhtml",
+   "conexiones": 10,
+   "solicitudes": 100,
+   "http200": 100,
+   "p50": 725,
+   "p95": 1221,
+   "max": 1244,
+   "seg": 8.1,
+   "rps": 12.3,
+   "otros": []
+  },
+  {
+   "ruta": "/index.xhtml",
+   "conexiones": 25,
+   "solicitudes": 250,
+   "http200": 250,
+   "p50": 955,
+   "p95": 1716,
+   "max": 1777,
+   "seg": 10.6,
+   "rps": 23.6,
+   "otros": []
+  },
+  {
+   "ruta": "/paquetes.xhtml",
+   "conexiones": 10,
+   "solicitudes": 100,
+   "http200": 100,
+   "p50": 863,
+   "p95": 2020,
+   "max": 2240,
+   "seg": 10.2,
+   "rps": 9.8,
+   "otros": []
+  },
+  {
+   "ruta": "/paquetes.xhtml",
+   "conexiones": 25,
+   "solicitudes": 250,
+   "http200": 250,
+   "p50": 955,
+   "p95": 1958,
+   "max": 1973,
+   "seg": 11.0,
+   "rps": 22.8,
+   "otros": []
+  }
+ ]
+}
